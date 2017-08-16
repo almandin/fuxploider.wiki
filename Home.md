@@ -1,1 +1,1 @@
-Welcome to the fuxploider wiki!
+You can find detailed information about fuxploider at wiki pages enlisted at the right side panel.
