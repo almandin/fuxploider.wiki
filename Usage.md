@@ -87,4 +87,4 @@ The main thing to consider when choosing between using a true regex or a not reg
 
 The main goal is to have a regex matching the url to request in order to trigger code execution. For example, if the server responds displaying a link, even a partial/relative one, we can use the true regex to match it and be able to automatically request it. The response is then parsed to detect code execution depending on the template in use (more information in the templates section).
 
-`fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --true-regex 
+`fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --true-regex to be continued ...`
