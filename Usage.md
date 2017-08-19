@@ -195,7 +195,7 @@ When used while skipping valid extensions detection (`-s` switch), `-f/--filesiz
 
 ---
 
-# Payloads
+# Templates/Payloads
 Options `-t, -r`
 
 Several payloads are defined in fuxploider to allow detection of code execution through different techniques (for instance, a basic php file is present, along with a gif and jpeg template to detect code execution by bypassing getimagesize checks).
