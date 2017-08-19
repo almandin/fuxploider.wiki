@@ -1,3 +1,4 @@
+# Usage
     usage: fuxploider.py [-h] [-d postData] [--proxy proxyUrl]
                          [--proxy-creds [credentials]] [-f integer]
                          [--cookies omnomnom] [--uploads-path path]
@@ -58,6 +59,8 @@
     	  * 'phpinfo' - Basic php file (plain text) with simple call to phpinfo().
     	  * 'nastygif' - Valid GIF file with basic call to phpinfo() in the comments section of the file
 
+---
+
 # Output verbosity
 Options : `-v -vv -vvv`
 
@@ -66,6 +69,8 @@ These options can be used to set the verbosity levels. There are four verbosity 
 - **1** : Shows debug messages, displaying information on what fuxploider attempted to exploit vulnerabilities, event if it failed
 - **2** : Displays HTTP response headers for each HTTP request sent by fuxploider
 - **3** : Also displays HTTP response text/content from the tested server, along with headers
+
+---
 
 # Target manipulation
 Options : `-u --not-regex --true-regex -s -l -r --uploads-path --cookies -f -d`
@@ -78,6 +83,26 @@ The provided url is expected to be one displaying a file upload form, not the fi
 Example : `fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --not-regex "Sorry"`
 
 The provided url contains a file upload form, displayed for the users to send files. The *action* field of the form can be anything, fuxploider will detect it and use it without having to specify it.
+
+## Valid extensions detection
+Options : `-n,-l,-s`
+
+Prior to any malicious file uploads, fuxploider detects what kind of extensions are supposed to be accepted by the file upload form (sending randomly generated, fixed sized files, along with any extension).
+
+**-n argument** : The number of requests used to detect the extensions that are accepted can be significant. By default, the 100 most common extensions are tested. If you want to test for the *n* "most common" extensions, the `-n` switch can be used :
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" -n 50`
+
+In the previous example, only the 50 most common extensions will be tried.
+
+**-l argument** : Fuxploider is also able to manage extensions provided at command line. To do this, the `-l` switch must be used :
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" -l "gif,jpeg,png,bmp"`
+
+In the previous example, fuxploider doesn't use the default list of "common" extensions, and use the ones provided at the command line instead : gif, jpeg, png and bmp. The extensions are still tested. The extensions provided through the use of the `-l` option must be known by fuxploider (to infere the associated mime type). If an unidentified extension is detected, the user is warned and the extension is not used.
+
+**-s switch** : If you want to fully avoid the process of detecting what kind of file is expected by the server (because you already know for example), the `-s` switch can be used, along with the `-l` argument. Given a list of extensions supposed to be accepted, fuxploider will attempt to upload the payloads without checking that the given extensions are realy accepted by the server.
+
 ## Successful uploads detection
 Option : `--true-regex, --not-regex`
 
@@ -117,3 +142,68 @@ In the previous example, the capturing group captures the url returned by the se
 
 
 This way, if the link to the upload is only a relative path, you can still add the static part of it, before and/or after the dynamically matched path.
+
+---
+# Proxy specification
+Options `--proxy, --proxy-creds`
+
+Fuxploider uses Requests default proxy handling system. If a proxy must be used, specify its url with the `--proxy` argument.
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" --proxy http://muchproxy.host:3128`
+
+If credentials must be used to access the proxy, you can use the `--proxy-creds` switch, either specifying the credentials at the command line or alone. If you specify the credentials on the command line, they will be used as it is, else, you will be prompted at runtime to write them down.
+
+    fuxploider --url http://anurl.domain/upload.php --not-regex "error" --proxy http://muchproxy.host:3128    /
+        --proxy-creds "user:pass"
+    [*] Starting at 10:10:42
+    ...
+---
+    --proxy http://muchproxy.host:3128 --proxy-creds
+    Proxy username : almandin
+    Proxy password : 
+    [*] starting at 10:10:42
+    ...
+
+---
+
+# Server specific additional information
+## POST data
+Option : `--data`
+
+Many file upload forms ask for additional information while uploading the file (an email, a name or anything). You can provide such additional information using the `--data` argument :
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" --data 'email=test@ab.com&name=almandin'`
+
+These post parameters will be added every time while uploading the files.
+
+## Cookies
+Option : `--cookies`
+
+Cookies can be provided using the `--cookies` argument, to specify a session id or anything else :
+
+    fuxploider --url http://anurl.domain/upload.php --not-regex "error"     /
+        --cookies 'PHPSESSID=9a26a89f8c881afbd7638c62c39e5610'
+
+## File size
+Option : `--filesize`
+
+When forms are asking for a minimal file size, the `--filesize` option can be used to specify the size of the files that will be used when detecting accepted extensions. The expected integer is in KB.
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" --filesize 250`
+
+When used while skipping valid extensions detection (`-s` switch), `-f/--filesize` switch has no effect.
+
+---
+
+# Payloads
+Options `-t, -r`
+
+Several payloads are defined in fuxploider to allow detection of code execution through different techniques (for instance, a basic php file is present, along with a gif and jpeg template to detect code execution by bypassing getimagesize checks).
+
+**-t argument** : The `-t` argument can be used to specify the payload we want to use in particular. Otherwise, every templates are used.
+
+`fuxploider --url http://anurl.domain/upload.php --not-regex "error" --template phpinfo`
+
+In the previous example, only the template named *phpinfo* is used. As this payload is only a plain/text file, no checks will be done to bypass getimagesize like checks.
+
+**-r argument** : The `-r` argument can be used to override the way fuxploider detects code execution on successful uploads. By default, each template/payload has its own regular expression to detect if code execution is performed. This regular expression can be overridden. For instance, the *phpinfo* template uses a regex that matches a basic phpinfo() call.
