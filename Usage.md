@@ -85,6 +85,35 @@ The true regex is meant to match a file upload success, while the not regex is e
 
 The main thing to consider when choosing between using a true regex or a not regex is the eventual code execution detection we want. If only the not regex is specified, without any other switch, code execution detection is not possible. On the other hand, code execution detection is possible through the use of the true regex.
 
-The main goal is to have a regex matching the url to request in order to trigger code execution. For example, if the server responds displaying a link, even a partial/relative one, we can use the true regex to match it and be able to automatically request it. The response is then parsed to detect code execution depending on the template in use (more information in the templates section).
+The main goal is to have a regex matching the url to request in order to trigger code execution. For example, if the server responds displaying a link, even a partial/relative one, we can use the true regex to match it and be able to automatically request it. The response is then parsed to detect code execution depending on the template in use (more information in the templates section). The part of the matching text we want to use in the code execution triggering http request must be put in the first capturing group of the true regex.
 
-`fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --true-regex to be continued ...`
+## Trigger code execution
+Option : `--true-regex, --uploads-path`
+
+When an upload looks successful according the the not/true regex argument, fuxploider can try to trigger code execution to fully detect a valid entry point in the system. To do this, fuxploider needs to know where the uploaded file is on the server.
+
+There are two ways to tell fuxploider where the uploaded files are put.
+### Uploads are put in a directly accessible directory
+The easy way : when the server puts the file directly in a folder, accessible through GET requests, you can use the `--uploads-path` switch, specifying the absolute path to the uploads folder :
+
+`--uploads-path /dvfu/vulnerabilities/uploads/`
+
+If the file *malicious.gif* seems successfully uploaded, fuxploider will then attempt to access `http://127.0.0.1/dvfu/vulnerabilities/uploads/malicious.gif` and parse the response to detect code execution.
+
+### Uploads are not directly accessible
+The other way : when the server renames the files or put them in a dynamically named directory (not guessable). Fuxploider can still use what is matched by the true regex to use it in the next request, to trigger code execution.
+
+Let's say that the servers put the uploaded files in a folder named randomly. To access the file, the response will have to contain the path to the file. Use it in the true regex !
+
+`fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --true-regex "\<a href=\'(.+?)\'\>File uploaded\<\/a\>"`
+
+In the previous example, the capturing group captures the url returned by the server to access the uploaded file. Fuxploider can use this url to trigger code execution (or at least to try). When using the true regex option without the `--uploads-path` option (when you don't have access directly to the uploads in a folder, but must match an url on the returned page), fuxploider will ask if you want to add a preffix or a suffix to the matched text.
+
+    [*] starting at 10:10:42
+    No uploads path provided, code detection can still be done using true regex capturing group.
+    Do you want to use the True Regex for code execution detection ? [Y/n] Y
+    Preffix capturing group of the true regex with : http://127.0.0.1/dvfu/vulnerabilities/
+    Suffix capturing group of the true regex with :
+
+
+This way, if the link to the upload is only a relative path, you can still add the static part of it, before and/or after the dynamically matched path.
