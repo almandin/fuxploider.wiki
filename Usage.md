@@ -207,3 +207,9 @@ Several payloads are defined in fuxploider to allow detection of code execution 
 In the previous example, only the template named *phpinfo* is used. As this payload is only a plain/text file, no checks will be done to bypass getimagesize like checks.
 
 **-r argument** : The `-r` argument can be used to override the way fuxploider detects code execution on successful uploads. By default, each template/payload has its own regular expression to detect if code execution is performed. This regular expression can be overridden. For instance, the *phpinfo* template uses a regex that matches a basic phpinfo() call.
+
+---
+
+# Miscellaneous
+
+**-T argument** : Specifies the number of threads to use for parallel HTTP requests.
