@@ -5,7 +5,7 @@
                          [-t templateName] [-r regex] -u target
                          [--not-regex regex] [--true-regex regex]
                          [-l listOfExtensions | -n n] [-v | -vv | -vvv] [-s] [-y]
-
+                         [-T Threads]
     optional arguments:
       -h, --help            show this help message and exit
       -d postData, --data postData
@@ -44,6 +44,8 @@
                             filtered by the server. Needs -l switch.
                             
       -y                    Force detection of every entry points without asking to continue each time one is found.
+      -T Threads, --threads Threads
+                            Number of parallel tasks (threads).
 
     Required named arguments:
       -u target, --url target
