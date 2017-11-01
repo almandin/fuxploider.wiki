@@ -1,62 +1,49 @@
 # Usage
     usage: fuxploider.py [-h] [-d postData] [--proxy proxyUrl]
-                         [--proxy-creds [credentials]] [-f integer]
-                         [--cookies omnomnom] [--uploads-path path]
-                         [-t templateName] [-r regex] -u target
-                         [--not-regex regex] [--true-regex regex]
-                         [-l listOfExtensions | -n n] [-v | -vv | -vvv] [-s] [-y]
-                         [-T Threads]
+                     [--proxy-creds [credentials]] [-f integer]
+                     [--cookies omnomnom] [--uploads-path path]
+                     [-t templateName] [-r regex] -u target
+                     [--not-regex regex] [--true-regex regex]
+                     [-l listOfExtensions | -n n] [-v | -vv | -vvv] [-s] [-y]
+                     [-T Threads] [-U useragent | --random-user-agent]
+
     optional arguments:
       -h, --help            show this help message and exit
       -d postData, --data postData
-                            Additionnal data to be transmitted via POST method. Example : -d "key1=value1&key2=value2"
-
+                        Additionnal data to be transmitted via POST method. Example : -d "key1=value1&key2=value2"
       --proxy proxyUrl      Proxy information. Example : --proxy "user:password@proxy.host:8080"
-
       --proxy-creds [credentials]
-                            Prompt for proxy credentials at runtime. Format : 'user:pass'
-
+                        Prompt for proxy credentials at runtime. Format : 'user:pass'
       -f integer, --filesize integer
-                            File size to use for files to be created and uploaded (in kB).
-
-      --cookies omnomnom    Cookies to use with HTTP requests.
-                            Example : PHPSESSID=aef45aef45afeaef45aef45&JSESSID=AQSEJHQSQSG
-
+                        File size to use for files to be created and uploaded (in kB).
+      --cookies omnomnom    Cookies to use with HTTP requests. Example : PHPSESSID=aef45aef45afeaef45aef45&JSESSID=AQSEJHQSQSG
       --uploads-path path   Path on the remote server where uploads are put. Example : '/tmp/uploads/'
-
       -t templateName, --template templateName
-                            Malicious payload to use for code execution detection. Default is to use every known templates.
-                            For a complete list of templates, see the TEMPLATE section.
-
+                        Malicious payload to use for code execution detection. Default is to use every known templates. For a complete list of templates, see the TEMPLATE section.
       -r regex, --regex-override regex
-                            Specify a regular expression to detect code execution. Overrides the default code execution
-                            detection regex defined in the template in use.
-
+                        Specify a regular expression to detect code execution. Overrides the default code execution detection regex defined in the template in use.
       -l listOfExtensions, --legit-extensions listOfExtensions
-                            Legit extensions expected, for a normal use of the form, comma separated.
-                            Example : 'jpg,png,bmp'
-
+                        Legit extensions expected, for a normal use of the form, comma separated. Example : 'jpg,png,bmp'
       -n n                  Number of common extensions to use. Example : -n 100
       -v                    Verbose mode
       -vv                   Very verbose mode
       -vvv                  Much verbose, very log, wow.
-      -s, --skip-recon      Skip recon phase, where fuxploider tries to determine what extensions are expected and
-                            filtered by the server. Needs -l switch.
-                            
-      -y                    Force detection of every entry points without asking to continue each time one is found.
+      -s, --skip-recon      Skip recon phase, where fuxploider tries to determine what extensions are expected and filtered by the server. Needs -l switch.
+      -y                    Force detection of every entry points. Will not stop at first code exec found.
       -T Threads, --threads Threads
-                            Number of parallel tasks (threads).
+                        Number of parallel tasks (threads).
+      -U useragent, --user-agent useragent
+                        User-agent to use while requesting the target.
+      --random-user-agent   Use a random user-agent while requesting the target.
 
     Required named arguments:
       -u target, --url target
-                            Web page URL containing the file upload form to be tested.
-                            Example : http://test.com/index.html?action=upload
+                        Web page URL containing the file upload form to be tested. Example : http://test.com/index.html?action=upload
       --not-regex regex     Regex matching an upload failure
       --true-regex regex    Regex matching an upload success
 
     [TEMPLATES]
-    Templates are malicious payloads meant to be uploaded on the scanned remote server. Code execution detection is
-      done based on the expected output of the payload.
+    Templates are malicious payloads meant to be uploaded on the scanned remote server. Code execution detection is done based on the expected output of the payload.
     	Default templates are the following (name - description) : 
     	  * 'phpinfo' - Basic php file (plain text) with simple call to phpinfo().
     	  * 'nastygif' - Valid GIF file with basic call to phpinfo() in the comments section of the file
@@ -215,3 +202,5 @@ In the previous example, only the template named *phpinfo* is used. As this payl
 # Miscellaneous
 
 **-T argument** : Specifies the number of threads to use for parallel HTTP requests.
+**-U argument** : Used to specify a user-agent. Example : *-U "myAwesomeUser-Agent"*
+**--random-user-agent** : Used to specify a random user agent (based on a plain text list). This random user-agent will be used for every request.
