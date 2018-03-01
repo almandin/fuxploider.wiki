@@ -5,7 +5,8 @@
                      [-t templateName] [-r regex] -u target
                      [--not-regex regex] [--true-regex regex]
                      [-l listOfExtensions | -n n] [-v | -vv | -vvv] [-s] [-y]
-                     [-T Threads] [-U useragent | --random-user-agent]
+                     [-T Threads] [-U useragent | --random-user-agent] [-m]
+                     [--input-name image] [--form-action upload.php]
 
     optional arguments:
       -h, --help            show this help message and exit
@@ -42,12 +43,20 @@
       --not-regex regex     Regex matching an upload failure
       --true-regex regex    Regex matching an upload success
 
+    Manual Form Detection arguments:
+      -m, --manual-form-detection
+                        Disable automatic form detection. Useful when automatic detection fails due to: (1) Form loaded using Javascript (2) Multiple file upload forms in URL.
+      --input-name image    Name of input for file. Example: <input type="file" name="image">
+      --form-action upload.php
+                        Path of form action. Example: <form method="POST" action="upload.php">
+
     [TEMPLATES]
     Templates are malicious payloads meant to be uploaded on the scanned remote server. Code execution detection is done based on the expected output of the payload.
-    	Default templates are the following (name - description) : 
-    	  * 'phpinfo' - Basic php file (plain text) with simple call to phpinfo().
-    	  * 'nastygif' - Valid GIF file with basic call to phpinfo() in the comments section of the file
-
+	Default templates are the following (name - description) : 
+	  * 'phpinfo' - Basic php file (plain text) with simple call to phpinfo().
+	  * 'nastygif' - Valid GIF file with basic call to phpinfo() in the comments section of the file
+	  * 'nastyjpg' - Valid JPG file with basic call to phpinfo() in the comments section of the file
+	  * 'basicjsp' - Basic jsp file with simple mathematical expression.
 ---
 
 # Output verbosity
@@ -71,7 +80,17 @@ The provided url is expected to be one displaying a file upload form, not the fi
 
 Example : `fuxploider --url http://127.0.0.1/dvfu/vulnerabilities/fu4.php --not-regex "Sorry"`
 
-The provided url contains a file upload form, displayed for the users to send files. The *action* field of the form can be anything, fuxploider will detect it and use it without having to specify it.
+The provided url contains a file upload form, displayed for the users to send files. The *action* field of the form can be anything, fuxploider will *try* to detect it and use it without having to specify it.
+In some cases, fuxploider will not be able to detect the upload form (the form may be loaded dynamically via javascript, there may be several upload forms or several file inputs in the same form). In these cases, you can override the detection mechanism of fuxploider, using the manual form detection options.
+
+### Manual form detection
+Options : `-m, --manual-form-detection, --input-name, --form-action`
+
+**-m, --manual-form-detection** : Used to disable automatic form detection and to enable manual detection.
+
+**--input-name name** : The value of the "name" attribute of the chosen file input to use. Example : For the following input : `<input type="file" name="uploadedfile" />`, you will use `--input-name "uploadedfile"`.
+
+**--form-action action** : The value of the "action" attribute of the chosen form to use. Example: For the following form : `<form method="POST" action="upload.php">`, you will use `--form-action "upload.php"`
 
 ## Valid extensions detection
 Options : `-n,-l,-s`
