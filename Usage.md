@@ -221,5 +221,7 @@ In the previous example, only the template named *phpinfo* is used. As this payl
 # Miscellaneous
 
 **-T argument** : Specifies the number of threads to use for parallel HTTP requests.
+
 **-U argument** : Used to specify a user-agent. Example : *-U "myAwesomeUser-Agent"*
+
 **--random-user-agent** : Used to specify a random user agent (based on a plain text list). This random user-agent will be used for every request.
